@@ -14,6 +14,15 @@ from app_model.users import migrate_users_file
 DATA_FOLDER = Path(__file__).parent / "DATA"
 
 
+def initialize_records(conn):
+    existing = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
+    ).fetchone()
+
+    if existing is None:
+        load_csv(conn, DATA_FOLDER / "raw.csv")
+
+
 if __name__ == "__main__":
     conn = connect_database()
     create_user_table(conn)

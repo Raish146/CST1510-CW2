@@ -10,14 +10,20 @@ from app_model.db import connect_database
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
-
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+from load_data import initialize_records
+st.set_page_config(page_title="RepoScope", page_icon="📊", layout="wide")
 init_session()
 
 conn = connect_database()
 create_user_table(conn)
+initialize_records(conn)
 
-st.title("CST1510 Data App")
+st.title("RepoScope – GitHub Analytics")
+st.caption("CST1510 CW2 | GitHub Repository Data Analysis")
+
+st.write("Explore repository statistics, compare programming languages, manage records and ask AI about your data.")
+
+st.divider()
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")
@@ -37,7 +43,8 @@ else:
             ok, message = login_user(conn, username, password)
             if ok:
                 user = get_user(conn, username.strip())
-                log_in(user[1], user[3])          # the username and role stored in the database
+                # the username and role stored in the database
+                log_in(user[1], user[3])
                 st.rerun()
             else:
                 st.error(message)
@@ -45,7 +52,8 @@ else:
     with register_tab:
         with st.form("register_form"):
             new_name = st.text_input("Choose a username")
-            new_password = st.text_input("Choose a password (8+ characters)", type="password")
+            new_password = st.text_input(
+                "Choose a password (8+ characters)", type="password")
             confirm = st.text_input("Confirm password", type="password")
             registered = st.form_submit_button("Register")
         if registered:
