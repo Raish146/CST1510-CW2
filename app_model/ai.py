@@ -6,6 +6,7 @@ Only the settings below change.
 """
 
 from openai import OpenAI, OpenAIError
+from app_model.analytics import RepositoryAnalytics
 
 # ---- Settings ------------------------------------------------------------------
 AI_PROVIDER = "groq"            # "groq" or "openai"
@@ -44,6 +45,18 @@ def build_data_summary(df, sample_rows=5):
             counts = df[column].value_counts().head(10)
             lines.append(
                 f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
+    if {"name", "language"}.issubset(df.columns) and {"stargazers_count", "forks_count"}.issubset(numbers.columns):
+        analytics = RepositoryAnalytics(df)
+
+        lines.append(f"Total stars: {analytics.total_stars()}")
+        lines.append(f"Total forks: {analytics.total_forks()}")
+
+        lines.append("Top repositories by stars:")
+        lines.append(analytics.top_repositories(
+            5)[["name", "stargazers_count"]].to_string(index=False))
+
+        lines.append("Programming language distribution:")
+        lines.append(analytics.language_counts().to_string())
 
     lines.append(f"First {sample_rows} rows:")
     lines.append(df.head(sample_rows).to_string(index=False))
