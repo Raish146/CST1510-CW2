@@ -7,7 +7,7 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
-
+from app_model.analytics import RepositoryAnalytics
 st.set_page_config(page_title="Dashboard", layout="wide")
 require_login()
 
@@ -19,17 +19,40 @@ conn.close()
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
+analytics = RepositoryAnalytics(df)
 
+st.subheader("Repository Overview")
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("Total Repositories", len(df))
+col2.metric("Total Stars", int(analytics.total_stars()))
+col3.metric("Total Forks", int(analytics.total_forks()))
+st.subheader("Most Popular Repositories")
+
+limit = st.slider("Number of repositories", 5, 20, 10)
+
+top = analytics.top_repositories(limit)
+
+st.bar_chart(top.set_index("name")["stargazers_count"])
+
+st.subheader("Programming Language Distribution")
+
+st.bar_chart(analytics.language_counts())
+
+st.divider()
 # choose what to look at
 text_columns = list(df.select_dtypes(exclude="number").columns)
-number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
+number_columns = [c for c in df.select_dtypes(
+    "number").columns if c != "row_id"]
 
 category = st.sidebar.selectbox("Group by (text column)", text_columns)
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
 
 # filter
 choices = sorted(df[category].dropna().unique())
-chosen = st.sidebar.multiselect(f"Show these {category} values", choices, default=choices)
+chosen = st.sidebar.multiselect(
+    f"Show these {category} values", choices, default=choices)
 df = df[df[category].isin(chosen)].dropna(subset=[value])
 
 if df.empty:
