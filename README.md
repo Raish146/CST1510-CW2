@@ -53,17 +53,17 @@ and 8 selected data fields.
 
 Create and activate a virtual environment on macOS:
 
-⁠ bash
+⁠ ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
- ⁠
+ ⁠```
 
 ## Running the Application
 
-⁠ bash
+⁠ ```bash
 python -m streamlit run main.py
- ⁠
+ ```⁠
 
 The database is initialized automatically from DATA/raw.csv
 when the records table does not exist.
@@ -77,9 +77,9 @@ Never commit real API keys to GitHub.
 
 ## Automated Testing
 
-⁠ bash
+⁠ ```bash
 python -m pytest -q
- ⁠
+ ⁠```
 
 ## Object-Oriented Programming
 
@@ -98,3 +98,39 @@ Local SQLite data may not persist on cloud hosting.
 Based on CST1510 laboratory teaching materials.
 AI assistance was used for guidance, debugging,
 code development and testing.
+## Project Structure
+
+⁠ text
+CST1510_CW2/
+├── main.py
+├── fetch_data.py
+├── load_data.py
+├── app_model/
+│   ├── db.py
+│   ├── records.py
+│   ├── analytics.py
+│   ├── validation.py
+│   ├── session.py
+│   └── ai.py
+├── pages/
+│   ├── 1_Data.py
+│   ├── 2_Dashboard.py
+│   ├── 3_Manage.py
+│   └── 4_Ask_AI.py
+├── DATA/
+│   └── raw.csv
+├── tests/
+├── .streamlit/
+├── .gitignore
+├── requirements.txt
+└── README.md
+ ⁠
+
+## Deployment
+
+The application is deployed using Streamlit Community Cloud.
+
+https://reposcope-cst1510.streamlit.app
+
+Authorised users can access the deployed application,
+register an account and log in to explore its features.
